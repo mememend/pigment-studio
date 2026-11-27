@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>Pigment — студия цифровой живописи</title>
+<meta name="description" content="Pigment — профессиональная студия рисования в браузере: слои, кисти с нажимом, смешивание, экспорт в PNG." />
+<meta name="theme-color" content="#0e1014" />
+<meta property="og:title" content="Pigment — студия цифровой живописи" />
+<meta property="og:description" content="Рисуйте как в графическом редакторе: слои, кисти с нажимом, симметрия, горячие клавиши. Прямо в браузере." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c6cff'/%3E%3Cstop offset='1' stop-color='%23ff7ac8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230e1014'/%3E%3Ccircle cx='32' cy='32' r='15' fill='url(%23g)'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark"></span>
+    <span class="brand-name">Pigment</span>
+    <span class="brand-tag">studio</span>
+  </div>
+
+  <div class="docinfo">
+    <input id="docName" class="doc-name" value="Без названия" spellcheck="false" aria-label="Название документа" />
+    <span class="doc-size" id="docSize">2400 × 1600</span>
+  </div>
+
+  <div class="topbar-actions">
+    <div class="group">
+      <button class="icon-btn" id="undoBtn" title="Отменить (Ctrl+Z)" aria-label="Отменить">
+        <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+      </button>
+      <button class="icon-btn" id="redoBtn" title="Повторить (Ctrl+Shift+Z)" aria-label="Повторить">
+        <svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg>
+      </button>
+    </div>
+    <div class="group zoom-group">
+      <button class="icon-btn" id="zoomOut" title="Уменьшить" aria-label="Уменьшить">
+        <svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
+      </button>
+      <button class="zoom-label" id="zoomLabel" title="Вписать в экран (Ctrl+0)">100%</button>
+      <button class="icon-btn" id="zoomIn" title="Увеличить" aria-label="Увеличить">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
+    <div class="group">
+      <button class="btn ghost" id="newBtn" title="Новый документ">
+        <svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 12v6M9 15h6"/></svg>
+        <span>Новый</span>
+      </button>
+      <button class="btn ghost" id="openBtn" title="Открыть проект">
+        <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span>Открыть</span>
+      </button>
+      <button class="btn ghost" id="saveProjectBtn" title="Сохранить проект (Ctrl+S)">
+        <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+        <span>Проект</span>
+      </button>
+      <button class="btn primary" id="exportBtn" title="Экспорт PNG (Ctrl+E)">
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+        <span>Экспорт</span>
+      </button>
+      <button class="icon-btn help-btn" id="helpBtn" title="Горячие клавиши" aria-label="Справка">?</button>
+    </div>
+    <button class="btn battle-btn" id="battleBtn" title="Онлайн-батл">
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15 20a5 5 0 0 1 6-4.5"/></svg>
+      <span>Батл</span>
+      <i class="battle-dot" id="battleDot"></i>
+    </button>
+  </div>
+</header>
+
+<div class="battle-bar" id="battleBar" hidden>
+  <span class="live-dot"></span>
+  <span class="bar-prompt" id="barPrompt">—</span>
+  <strong class="bar-timer" id="barTimer">00:00</strong>
+  <button class="mini-btn" id="barOpen">Комната</button>
+  <button class="btn primary small" id="barSubmit">Сдать</button>
+</div>
+
+<main class="workspace">
+  <nav class="toolrail" aria-label="Инструменты">
+    <button class="tool" data-tool="brush" title="Кисть (B)">
+      <svg viewBox="0 0 24 24"><path d="M9.5 14.5 3 21s2.5.5 4.5-1.5S9.5 14.5 9.5 14.5z"/><path d="m13 11-2-2 6.5-6.5a2.1 2.1 0 0 1 3 3L14 12z"/></svg>
+    </button>
+    <button class="tool" data-tool="eraser" title="Ластик (E)">
+      <svg viewBox="0 0 24 24"><path d="m7 21-4-4a2 2 0 0 1 0-3L12 5a2 2 0 0 1 3 0l6 6a2 2 0 0 1 0 3L13 22z"/><path d="M5 13h13M3 22h18"/></svg>
+    </button>
+    <button class="tool" data-tool="fill" title="Заливка (G)">
+      <svg viewBox="0 0 24 24"><path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2a2 2 0 0 0 2.8 0z"/><path d="m5 2 5 5M2 13h15M22 20s-3-4.5-3-6.5a3 3 0 0 1 6 0C25 15.5 22 20 22 20z" transform="translate(0 -1)"/></svg>
+    </button>
+    <span class="rail-sep"></span>
+    <button class="tool" data-tool="line" title="Линия (L)">
+      <svg viewBox="0 0 24 24"><path d="M5 19 19 5"/></svg>
+    </button>
+    <button class="tool" data-tool="rect" title="Прямоугольник (R)">
+      <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="1.5"/></svg>
+    </button>
+    <button class="tool" data-tool="ellipse" title="Эллипс (O)">
+      <svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8.5" ry="7"/></svg>
+    </button>
+    <span class="rail-sep"></span>
+    <button class="tool" data-tool="eyedropper" title="Пипетка (I)">
+      <svg viewBox="0 0 24 24"><path d="m2 22 1-4 9-9"/><path d="m11 9 4 4"/><path d="M14.5 5.5 18 2l4 4-3.5 3.5a2 2 0 0 1-2.8 0l-1.2-1.2a2 2 0 0 1 0-2.8z"/></svg>
+    </button>
+    <button class="tool" data-tool="pan" title="Перемещение (H или пробел)">
+      <svg viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10V6a2 2 0 0 0-4 0v9a6 6 0 0 0 6 6h2a8 8 0 0 0 8-8v-2a2 2 0 0 0-4 0"/></svg>
+    </button>
+    <div class="rail-bottom">
+      <button class="tool" id="swapColors" title="Поменять цвет и фон">
+        <svg viewBox="0 0 24 24"><path d="M8 3 4 7l4 4"/><path d="M4 7h9a6 6 0 0 1 6 6"/><path d="m16 21 4-4-4-4"/><path d="M20 17h-9a6 6 0 0 1-6-6"/></svg>
+      </button>
+      <button class="tool" id="mobilePanelBtn" title="Панели" aria-label="Панели">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <section class="stage" id="stage">
+    <div class="boardwrap" id="boardWrap">
+      <canvas id="board" width="2400" height="1600"></canvas>
+      <canvas id="overlay" width="2400" height="1600"></canvas>
+    </div>
+    <div class="stage-hint" id="stageHint">Рисуйте здесь · колесо — зум · пробел — панорама</div>
+    <div class="stage-badge" id="stageBadge">2400 × 1600</div>
+  </section>
+
+  <aside class="side" id="side">
+    <section class="panel color-panel">
+      <div class="panel-head">
+        <h2>Цвет</h2>
+        <span class="chip" id="colorChip"></span>
+      </div>
+      <div class="sv-wrap">
+        <canvas id="svCanvas" width="260" height="150"></canvas>
+        <div class="sv-cursor" id="svCursor"></div>
+      </div>
+      <input type="range" id="hueRange" class="hue-range" min="0" max="360" value="255" aria-label="Оттенок" />
+      <div class="color-row">
+        <label class="hex-field">
+          <span>#</span>
+          <input id="hexInput" maxlength="7" value="e9e9f2" spellcheck="false" aria-label="HEX" />
+        </label>
+        <div class="swatches" id="swatches"></div>
+      </div>
+      <div class="alpha-row">
+        <span class="mini-label">Непрозрачность</span>
+        <input type="range" id="opacityRange" min="1" max="100" value="100" />
+        <span class="value" id="opacityVal">100%</span>
+      </div>
+    </section>
+
+    <section class="panel brush-panel">
+      <div class="panel-head">
+        <h2>Кисть</h2>
+        <span class="mini-label" id="toolName">Кисть</span>
+      </div>
+      <div class="brush-types" id="brushTypes">
+        <button class="brush-type active" data-brush="round"><span class="dot solid"></span>Кисть</button>
+        <button class="brush-type" data-brush="ink"><span class="dot ink"></span>Тушь</button>
+        <button class="brush-type" data-brush="pencil"><span class="dot pencil"></span>Карандаш</button>
+        <button class="brush-type" data-brush="marker"><span class="dot marker"></span>Маркер</button>
+        <button class="brush-type" data-brush="air"><span class="dot air"></span>Аэрограф</button>
+        <button class="brush-type" data-brush="chalk"><span class="dot"></span>Мел</button>
+        <button class="brush-type" data-brush="pastel"><span class="dot"></span>Пастель</button>
+        <button class="brush-type" data-brush="charcoal"><span class="dot"></span>Уголь</button>
+        <button class="brush-type" data-brush="watercolor"><span class="dot air"></span>Акварель</button>
+        <button class="brush-type" data-brush="oil"><span class="dot"></span>Масло</button>
+        <button class="brush-type" data-brush="flat"><span class="dot marker"></span>Плоская</button>
+        <button class="brush-type" data-brush="calligraphy"><span class="dot marker"></span>Каллиграфия</button>
+        <button class="brush-type" data-brush="fan"><span class="dot"></span>Веер</button>
+        <button class="brush-type" data-brush="spray"><span class="dot air"></span>Спрей</button>
+        <button class="brush-type" data-brush="stipple"><span class="dot"></span>Точки</button>
+        <button class="brush-type" data-brush="square"><span class="dot pencil"></span>Квадраты</button>
+        <button class="brush-type" data-brush="star"><span class="dot"></span>Звёзды</button>
+        <button class="brush-type" data-brush="leaf"><span class="dot"></span>Листья</button>
+      </div>
+      <div class="custom-brushes">
+        <div class="custom-head">
+          <span class="mini-label">Мои кисти</span>
+          <button type="button" class="mini-btn" id="newBrushBtn" title="Создать свою кисть">+ Создать</button>
+        </div>
+        <div class="custom-list" id="customBrushList"></div>
+      </div>
+      <canvas id="brushPreview" class="brush-preview"></canvas>
+
+      <div class="slider-row">
+        <div class="slider-head"><span>Размер</span><span class="value" id="sizeVal">24 px</span></div>
+        <input type="range" id="sizeRange" min="1" max="300" value="24" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Плотность</span><span class="value" id="flowVal">85%</span></div>
+        <input type="range" id="flowRange" min="1" max="100" value="85" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Жёсткость</span><span class="value" id="hardVal">70%</span></div>
+        <input type="range" id="hardRange" min="0" max="100" value="70" />
+      </div>
+      <div class="toggle-row">
+        <label class="switch">
+          <input type="checkbox" id="symmetryToggle" />
+          <span class="track"><span class="knob"></span></span>
+          Симметрия
+        </label>
+        <label class="switch">
+          <input type="checkbox" id="pressureToggle" checked />
+          <span class="track"><span class="knob"></span></span>
+          Нажим
+        </label>
+      </div>
+    </section>
+
+    <section class="panel layers-panel">
+      <div class="panel-head">
+        <h2>Слои</h2>
+        <span class="mini-label" id="layerCount">1 слой</span>
+      </div>
+      <div class="layer-list" id="layerList"></div>
+      <div class="layer-tools">
+        <button class="icon-btn" id="addLayer" title="Новый слой">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <button class="icon-btn" id="dupLayer" title="Дублировать слой">
+          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
+        </button>
+        <button class="icon-btn" id="layerUp" title="Поднять слой">
+          <svg viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>
+        </button>
+        <button class="icon-btn" id="layerDown" title="Опустить слой">
+          <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <button class="icon-btn" id="clearLayer" title="Очистить слой">
+          <svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+        </button>
+        <button class="icon-btn danger" id="delLayer" title="Удалить слой">
+          <svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg>
+        </button>
+      </div>
+      <div class="layer-controls">
+        <label class="blend-field">
+          <span class="mini-label">Режим</span>
+          <select id="blendSelect">
+            <option value="source-over">Обычный</option>
+            <option value="multiply">Умножение</option>
+            <option value="screen">Экран</option>
+            <option value="overlay">Перекрытие</option>
+            <option value="soft-light">Мягкий свет</option>
+            <option value="hard-light">Жёсткий свет</option>
+            <option value="color-dodge">Осветление</option>
+            <option value="darken">Замена тёмным</option>
+            <option value="lighten">Замена светлым</option>
+            <option value="lighter">Сложение</option>
+          </select>
+        </label>
+        <div class="alpha-row">
+          <span class="mini-label">Слой</span>
+          <input type="range" id="layerOpacity" min="0" max="100" value="100" />
+          <span class="value" id="layerOpacityVal">100%</span>
+        </div>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<div class="brush-cursor" id="brushCursor"></div>
+<div class="toasts" id="toasts"></div>
+
+<dialog id="newDialog" class="dialog">
+  <form method="dialog" class="dialog-card">
+    <h3>Новый документ</h3>
+    <p class="dialog-sub">Выберите формат холста или задайте свой.</p>
+    <div class="presets" id="presets">
+      <button type="button" class="preset" data-w="1920" data-h="1080">
+        <span class="preset-ratio r16-9"></span>
+        <strong>Full HD</strong><small>1920 × 1080</small>
+      </button>
+      <button type="button" class="preset" data-w="2560" data-h="1440">
+        <span class="preset-ratio r16-9"></span>
+        <strong>QHD</strong><small>2560 × 1440</small>
+      </button>
+      <button type="button" class="preset" data-w="3840" data-h="2160">
+        <span class="preset-ratio r16-9"></span>
+        <strong>4K</strong><small>3840 × 2160</small>
+      </button>
+      <button type="button" class="preset" data-w="2480" data-h="3508">
+        <span class="preset-ratio r-a4"></span>
+        <strong>A4 · 300 dpi</strong><small>2480 × 3508</small>
+      </button>
+      <button type="button" class="preset" data-w="2000" data-h="2000">
+        <span class="preset-ratio r1-1"></span>
+        <strong>Квадрат</strong><small>2000 × 2000</small>
+      </button>
+      <button type="button" class="preset" data-w="1080" data-h="1920">
+        <span class="preset-ratio r9-16"></span>
+        <strong>Сторис</strong><small>1080 × 1920</small>
+      </button>
+    </div>
+    <div class="custom-size">
+      <label>Ширина<input type="number" id="newW" value="2400" min="64" max="6000" /></label>
+      <label>Высота<input type="number" id="newH" value="1600" min="64" max="6000" /></label>
+      <label class="bg-choice">
+        Фон
+        <select id="newBg">
+          <option value="white">Белый</option>
+          <option value="transparent">Прозрачный</option>
+          <option value="paper">Бумага</option>
+        </select>
+      </label>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn ghost" id="cancelNew">Отмена</button>
+      <button type="button" class="btn primary" id="createNew">Создать холст</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="helpDialog" class="dialog">
+  <form method="dialog" class="dialog-card help-card">
+    <h3>Горячие клавиши</h3>
+    <div class="keys-grid">
+      <div><kbd>B</kbd><span>Кисть</span></div>
+      <div><kbd>E</kbd><span>Ластик</span></div>
+      <div><kbd>G</kbd><span>Заливка</span></div>
+      <div><kbd>L</kbd><span>Линия</span></div>
+      <div><kbd>R</kbd><span>Прямоугольник</span></div>
+      <div><kbd>O</kbd><span>Эллипс</span></div>
+      <div><kbd>I</kbd><span>Пипетка</span></div>
+      <div><kbd>H</kbd><span>Панорама</span></div>
+      <div><kbd>[</kbd><kbd>]</kbd><span>Размер кисти</span></div>
+      <div><kbd>Ctrl</kbd><kbd>Z</kbd><span>Отменить</span></div>
+      <div><kbd>Ctrl</kbd><kbd>⇧</kbd><kbd>Z</kbd><span>Повторить</span></div>
+      <div><kbd>Ctrl</kbd><kbd>E</kbd><span>Экспорт PNG</span></div>
+      <div><kbd>Ctrl</kbd><kbd>S</kbd><span>Сохранить проект</span></div>
+      <div><kbd>Space</kbd><span>Панорама</span></div>
+      <div><kbd>+</kbd><kbd>−</kbd><span>Зум</span></div>
+      <div><kbd>0</kbd><span>Вписать холст</span></div>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn primary" type="submit">Понятно</button>
+    </div>
+  </form>
+</dialog>
+
+<input type="file" id="openFile" accept=".json,application/json" hidden />
+
+<dialog id="brushDialog" class="dialog">
+  <form method="dialog" class="dialog-card brush-card">
+    <h3 id="brushBuilderTitle">Своя кисть</h3>
+    <p class="dialog-sub">Выберите основу и настройте динамику. Кисть сохранится в этом браузере.</p>
+    <div class="builder-grid">
+      <label class="builder-field wide">Название
+        <input id="cbName" maxlength="24" value="Моя кисть" spellcheck="false" />
+      </label>
+      <label class="builder-field wide">Основа
+        <select id="cbBase"></select>
+      </label>
+      <label class="builder-field">Размер <span class="value" id="cbSizeVal">24 px</span>
+        <input type="range" id="cbSize" min="1" max="300" value="24" />
+      </label>
+      <label class="builder-field">Плотность <span class="value" id="cbFlowVal">85%</span>
+        <input type="range" id="cbFlow" min="1" max="100" value="85" />
+      </label>
+      <label class="builder-field">Жёсткость <span class="value" id="cbHardVal">70%</span>
+        <input type="range" id="cbHard" min="0" max="100" value="70" />
+      </label>
+      <label class="builder-field">Интервал <span class="value" id="cbSpaceVal">12</span>
+        <input type="range" id="cbSpace" min="2" max="200" value="12" />
+      </label>
+      <label class="builder-field">Разброс <span class="value" id="cbScatterVal">0%</span>
+        <input type="range" id="cbScatter" min="0" max="200" value="0" />
+      </label>
+      <label class="builder-field">Дрожание <span class="value" id="cbJitterVal">0%</span>
+        <input type="range" id="cbJitter" min="0" max="100" value="0" />
+      </label>
+      <label class="builder-field">Угол <span class="value" id="cbAngleVal">0°</span>
+        <input type="range" id="cbAngle" min="-180" max="180" value="0" />
+      </label>
+      <label class="switch builder-grain">
+        <input type="checkbox" id="cbGrain" />
+        <span class="track"><span class="knob"></span></span>
+        Зерно
+      </label>
+    </div>
+    <canvas id="cbPreview" class="builder-preview" width="320" height="82"></canvas>
+    <div class="dialog-actions">
+      <button type="button" class="btn ghost" id="cbCancel">Отмена</button>
+      <button type="button" class="btn primary" id="cbSave">Сохранить кисть</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="battleDialog" class="dialog battle-dialog">
+  <div class="dialog-card battle-card-shell">
+    <div class="battle-head">
+      <h3>Онлайн-батл</h3>
+      <span class="battle-net idle" id="battleNet"></span>
+      <button type="button" class="icon-btn battle-close" id="battleClose" aria-label="Закрыть">×</button>
+    </div>
+
+    <div id="battleHome" class="battle-home">
+      <p class="dialog-sub">Рисуйте одну тему вместе или наперегонки, потом голосуйте за лучшую работу.</p>
+      <label class="battle-field">Ваше имя
+        <input id="battleNick" maxlength="18" placeholder="Художник" autocomplete="off" />
+      </label>
+      <div class="battle-create-row">
+        <label class="battle-field">Раунды
+          <select id="battleRounds">
+            <option value="1">1 раунд</option>
+            <option value="3" selected>3 раунда</option>
+            <option value="5">5 раундов</option>
+          </select>
+        </label>
+        <label class="battle-field">Время раунда
+          <select id="battleMinutes">
+            <option value="2">2 мин</option>
+            <option value="5" selected>5 мин</option>
+            <option value="10">10 мин</option>
+          </select>
+        </label>
+        <button type="button" class="btn primary" id="battleCreate">Создать комнату</button>
+      </div>
+      <div class="battle-join-row">
+        <input id="battleCodeInput" maxlength="6" placeholder="КОД" autocomplete="off" />
+        <button type="button" class="btn ghost" id="battleJoin">Войти по коду</button>
+      </div>
+    </div>
+
+    <div id="battleRoom" class="battle-room" hidden>
+      <div class="battle-room-top">
+        <span class="battle-code-wrap">Код: <strong id="battleCodeLabel">—</strong>
+          <button type="button" class="mini-btn" id="battleCopy">Ссылка</button>
+        </span>
+        <strong class="battle-timer" id="battleTimer" hidden>00:00</strong>
+      </div>
+      <p class="battle-status" id="battleStatus"></p>
+      <p class="battle-prompt" id="battlePrompt" hidden></p>
+      <div class="battle-grid" id="battleGrid"></div>
+      <ul class="battle-players" id="battlePlayers"></ul>
+      <div class="battle-actions" id="battleActions"></div>
+    </div>
+    <p class="battle-hint" id="battleHint"></p>
+  </div>
+</dialog>
+
+<dialog id="confirmDialog" class="dialog">
+  <form method="dialog" class="dialog-card confirm-card">
+    <h3>Начать новый холст?</h3>
+    <p class="dialog-sub" id="confirmText">Текущий рисунок не сохранён — он будет потерян.</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn ghost" id="confirmCancel">Отмена</button>
+      <button type="button" class="btn primary" id="confirmYes">Создать</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="export-menu" id="exportMenu">
+  <button data-export="png">PNG · прозрачный фон</button>
+  <button data-export="png-white">PNG · белый фон</button>
+  <button data-export="jpg">JPEG · белый фон</button>
+</div>
+
+<script src="./vendor/mqtt.min.js"></script>
+<script type="module" src="./src/app.js"></script>
+</body>
+</html>
